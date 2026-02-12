@@ -101,6 +101,56 @@ Always take a snapshot to confirm the popup is gone before continuing with the o
 - New tab/window = higher chance of Relay disconnect
 - If Relay disconnects mid-task, log the failure and report to user
 
+## Browser Relay Operations
+
+### Gateway Restart Procedure
+
+After running `openclaw gateway restart`, the Browser Relay connection is lost. Follow this sequence:
+
+```
+1. Run: openclaw gateway restart
+2. Wait 5 seconds for gateway to start
+3. Open Chrome → click the OpenClaw extension icon → re-attach
+4. Verify: openclaw browser tabs
+   - If tabs listed → Relay is connected
+   - If empty/error → extension not attached, repeat step 3
+5. Only then proceed with browser tasks
+```
+
+### Chrome Extension Installation
+
+If `openclaw browser tabs` shows "relay not running":
+
+```
+1. Run: openclaw browser extension install
+2. Open Chrome → navigate to chrome://extensions
+3. Enable "Developer mode" (top right toggle)
+4. Click "Load unpacked"
+5. Select: ~/.openclaw/browser/chrome-extension
+6. Extension should appear in toolbar
+7. Click extension icon → attach to browser
+8. Verify: openclaw browser tabs
+```
+
+### Relay Health Check Commands
+
+| Command | Purpose |
+|---------|---------|
+| `openclaw browser tabs` | List connected tabs (quick check) |
+| `openclaw browser status --json` | Detailed connection status |
+
+### Pre-flight Check (Before ANY Browser Task)
+
+Run this before starting any browser-related task:
+
+```
+1. openclaw browser tabs
+   → Connected? Continue.
+   → Not connected? Follow Gateway Restart Procedure above.
+2. Confirm Chrome is open with the target site loaded
+3. Only then begin the playbook steps
+```
+
 ## Local Environment
 
 _Add your environment-specific notes below as you discover them._

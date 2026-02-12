@@ -2,6 +2,24 @@
 
 Follow these step-by-step. Don't improvise unless a step explicitly fails — then document what you did differently.
 
+## Browser Pre-flight (All Browser Playbooks)
+
+Before ANY playbook that uses the browser, run this step 0:
+
+```
+0. PRE-FLIGHT
+   - Run: openclaw browser tabs
+   - If tabs listed → Relay connected, continue to step 1
+   - If empty/error → Relay not connected:
+     a. Ask user to re-attach Chrome extension
+     b. Wait for confirmation
+     c. Re-run: openclaw browser tabs
+     d. If still not connected → STOP. Do not proceed with browser tasks.
+   - See TOOLS.md "Browser Relay Operations" for detailed procedures
+```
+
+---
+
 ## Playbook: TikTok Monitor
 
 **Purpose:** Scan TikTok for trending content in specified categories and report to Slack.
@@ -11,6 +29,8 @@ Follow these step-by-step. Don't improvise unless a step explicitly fails — th
 ### Steps
 
 ```
+0. PRE-FLIGHT (see Browser Pre-flight above)
+
 1. PREPARE
    - Read FAILURES.md (check F-001, F-004 especially)
    - Note start time
@@ -61,6 +81,8 @@ Follow these step-by-step. Don't improvise unless a step explicitly fails — th
 ### Steps
 
 ```
+0. PRE-FLIGHT (see Browser Pre-flight above)
+
 1. NAVIGATE
    - Go to the target video URL
    - Wait for page load (3-5 seconds)

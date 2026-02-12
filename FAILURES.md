@@ -66,6 +66,36 @@ Each entry follows this structure:
 - **Prevention rule:** Maximum 1 status message per 5 minutes during active work. Report RESULTS, not intentions. If something failed, report what failed and what you're doing differently — not "I'll try harder."
 - **Status:** Active
 
+## F-006: Gateway Restart Disconnects Browser Relay
+
+- **Date:** 2026-02-12
+- **Category:** System
+- **Trigger:** Running `openclaw gateway restart`
+- **What happened:** Browser Relay connection dropped. All browser actions fail after restart until Chrome extension is manually re-attached.
+- **Root cause:** Gateway restart kills the WebSocket connection to the Chrome extension. The extension does not auto-reconnect.
+- **Prevention rule:** After every gateway restart, re-attach the Chrome extension before attempting browser tasks. Run `openclaw browser tabs` to verify connection.
+- **Status:** Active
+
+## F-007: CDP Connection Refused
+
+- **Date:** 2026-02-12
+- **Category:** System
+- **Trigger:** Attempting browser actions via CDP (Chrome DevTools Protocol)
+- **What happened:** Error: `Target.attachToBrowserTarget: Not allowed`. Browser actions completely blocked.
+- **Root cause:** Chrome's built-in browser profile restricts CDP access. The extension needs explicit permission to attach to browser targets.
+- **Prevention rule:** If CDP error occurs, check Chrome extension is loaded and has correct permissions. Do NOT retry the same action — it will fail the same way. Report to user for manual intervention.
+- **Status:** Active
+
+## F-008: Session Context Not Updated
+
+- **Date:** 2026-02-12
+- **Category:** System
+- **Trigger:** Updating workspace files (FAILURES.md, TOOLS.md, etc.) while an orb session is already running
+- **What happened:** The orb continued operating with stale context. Updated playbooks and failure patterns were not reflected in its behavior.
+- **Root cause:** Workspace files are read at session start. Existing sessions do not re-read files when they change on disk.
+- **Prevention rule:** After updating workspace files, explicitly instruct the orb to "re-read workspace files" or start a new session. Do not assume updates are picked up automatically.
+- **Status:** Active
+
 ---
 
 _Add new entries as you encounter failures. Every failure documented here is a failure you won't repeat._
