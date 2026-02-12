@@ -39,6 +39,7 @@ Before ANY playbook that uses the browser, run this step 0:
 2. FOR EACH search query:
    a. Navigate to TikTok search
    b. Snapshot → check for popups → handle if present
+      *** If ANY element reference error occurs, ALWAYS re-snapshot before retrying ***
    c. Type search query → Enter
    d. Snapshot → verify search results loaded
    e. Collect top 5 results: title, creator, view count, hashtags
@@ -118,6 +119,7 @@ Before ANY playbook that uses the browser, run this step 0:
 | Comment field not found | Scroll down → re-snapshot → try again once |
 | "Comment failed" message | Wait 30s → try once more → if fails, report "rate limited" |
 | Relay disconnected | Stop → report to user → do NOT retry |
+| Element not found / strict mode | Re-snapshot → use new IDs → retry once → skip if fails |
 
 ---
 

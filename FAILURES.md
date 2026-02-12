@@ -96,6 +96,20 @@ Each entry follows this structure:
 - **Prevention rule:** After updating workspace files, explicitly instruct the orb to "re-read workspace files" or start a new session. Do not assume updates are picked up automatically.
 - **Status:** Active
 
+## F-009: Stale Element Reference Loop
+
+- **Date:** 2026-02-12
+- **Category:** Browser
+- **Trigger:** ブラウザ操作失敗後に古い要素IDでリトライを繰り返す
+- **What happened:** `Element "eNN" not found` エラーが連続発生。ボットは「再開する」とSlackに報告するが、実際のブラウザ操作は全て同じエラーで失敗し続ける。
+- **Root cause:** エラー発生時にページを再スナップショットせず、古い要素IDを使い回している。TOOLS.mdのルール「element IDはスナップショット間で変わる」に違反。
+- **Prevention rule:** ブラウザ操作が `Element not found` または `strict mode violation` で失敗したら:
+  1. 即座に `browser_snapshot --interactive` で最新状態を取得
+  2. 新しい要素IDで操作をやり直す
+  3. 2回連続失敗したらそのページをスキップし、次のターゲットへ進む
+  4. 3ページ連続スキップしたらタスクを中断し、ユーザーに報告
+- **Status:** Active
+
 ---
 
 _Add new entries as you encounter failures. Every failure documented here is a failure you won't repeat._
