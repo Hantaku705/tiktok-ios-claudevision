@@ -220,6 +220,19 @@ Each entry follows this structure:
 - **Prevention rule:** 技術エラーメッセージはユーザーに表示しない。システム側で対応が必要（openclaw.jsonまたはゲートウェイ設定の改善）。エージェント側では、APIエラー発生時に日次ログに記録し、別プロバイダへのフォールバックを検討する。
 - **Status:** Active (システム修正が必要)
 
+## F-018: 完了済みタスクの状態を確認せず未完了として回答
+
+- **Date:** 2026-02-17
+- **Category:** Communication
+- **Trigger:** ユーザーが過去のBOTメッセージ（タスク未完了時の案内）を引用して質問
+- **What happened:** 23:11にユーザーが「これ設定できる？」と質問。BOTは「僕の方では設定できません」と回答。しかしreactions:writeスコープは22:30にClaude Code経由で既に追加完了していた。日次ログにもMEMORY.mdにも完了記録あり。BOTは確認せずに古い文脈で回答した。
+- **Root cause:** F-008（Session Context Not Updated）の派生。セッション中にワークスペースファイルが更新されても再読しないため、完了済みタスクを未完了と誤認。加えて、タスク状態に関する質問を受けた際に日次ログを確認する習慣がない。
+- **Prevention rule:**
+  1. ユーザーが過去タスクの状態について質問した場合、回答前に日次ログとMEMORY.mdを再読する
+  2. 「できない」「まだ」と回答する前に、既に完了していないか確認する
+  3. F-008のルールに従い、長時間セッションではワークスペースファイルを定期的に再読する
+- **Status:** Active
+
 ---
 
 _Add new entries as you encounter failures. Every failure documented here is a failure you won't repeat._

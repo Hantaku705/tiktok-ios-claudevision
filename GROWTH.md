@@ -19,7 +19,7 @@
 | 2 | Popup Handling | 1 | 2026-02-12 | Aware of popups but no consistent handling pattern yet |
 | 3 | Form Interaction | 2 | 2026-02-12 | Can type/click but sometimes targets wrong elements |
 | 4 | Screenshot Analysis | 2 | 2026-02-12 | Can read snapshots, sometimes misinterprets layout |
-| 5 | Error Recovery | 1 | 2026-02-12 | Tends to retry same action instead of diagnosing |
+| 5 | Error Recovery | 1 | 2026-02-17 | F-015パターンが記録20分後に再発(F-018)。セッション間ルール反映に構造的問題 |
 | 6 | TikTok Monitoring | 3 | 2026-02-12 | 5/5 queries succeeded, Observe-Act-Verify followed |
 | 7 | TikTok Commenting | 1 | 2026-02-12 | Has attempted, blocked by CAPTCHA/rate limits |
 | 8 | Slack Communication | 2 | 2026-02-17 | 2-3行ルール・emoji禁止・フィラー禁止を頻繁に違反。Level 3→2に下方修正 |
