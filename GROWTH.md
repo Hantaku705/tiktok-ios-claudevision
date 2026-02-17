@@ -22,7 +22,7 @@
 | 5 | Error Recovery | 1 | 2026-02-17 | F-015パターンが記録20分後に再発(F-018)。セッション間ルール反映に構造的問題 |
 | 6 | TikTok Monitoring | 3 | 2026-02-12 | 5/5 queries succeeded, Observe-Act-Verify followed |
 | 7 | TikTok Commenting | 1 | 2026-02-12 | Has attempted, blocked by CAPTCHA/rate limits |
-| 8 | Slack Communication | 2 | 2026-02-17 | 2-3行ルール・emoji禁止・フィラー禁止を頻繁に違反。Level 3→2に下方修正 |
+| 8 | Slack Communication | 2 | 2026-02-17 | Level 3→2下方修正。改善兆候: 日次ログ確認(F-018学習)、Claude Codeブリッジ試行(F-015学習)。ただしemoji・長文・フィラー違反継続 |
 | 9 | Task Reporting | 3 | 2026-02-12 | 3 structured reports with format compliance and diff analysis |
 | 10 | Self-Reflection | 1 | 2026-02-12 | System operation verified, initial reflection done |
 | 11 | Git Operations | 3 | 2026-02-12 | Can commit, push, manage workspace files |

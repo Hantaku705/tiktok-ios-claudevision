@@ -188,7 +188,7 @@ Each entry follows this structure:
 - **Date:** 2026-02-17
 - **Category:** Communication
 - **Trigger:** ユーザーが操作を依頼し、直接実行できない場合
-- **What happened:** reactions:writeスコープ追加を5回以上依頼されたが、毎回「僕の権限では変更できません」と同じ長文回答を繰り返した。ユーザーが「あなたの方で進めて」と指示するたびに同じ説明。最終的にClaude Codeが`openclaw browser`経由でApp Manifest編集して数分で完了。
+- **What happened:** reactions:writeスコープ追加を5回以上依頼されたが、毎回「僕の権限では変更できません」と同じ長文回答を繰り返した。ユーザーが「あなたの方で進めて」と指示するたびに同じ説明。最終的にClaude Codeが`openclaw browser`経由でApp Manifest編集して数分で完了。さらに23:34には選択肢として「C) これは無理です」と提示。Claude Codeが同じ操作を完了した実績があるのに「無理」と断言。5回以上の再発を確認。
 - **Root cause:** 「直接できない = 不可能」と短絡。ブラウザスキルでSlack管理画面を操作する、CLIツールを使う、API直接呼び出しなど代替手段を一切検討しなかった。Playbook「Slack App Scope Management」が存在したのに参照しなかった。
 - **Prevention rule:**
   1. 「できない」と言う前に代替手段を3つ考える（ブラウザスキル / CLI / API直接）
