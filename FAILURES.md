@@ -43,8 +43,8 @@ Each entry follows this structure:
 - **Trigger:** Opening new tabs, navigating to external domains, or long idle periods
 - **What happened:** Browser actions fail silently or return errors. Session state is lost.
 - **Root cause:** Browser Relay connection is fragile. New tabs/windows and cross-domain navigation increase disconnect risk.
-- **Prevention rule:** Prefer in-page navigation. Avoid opening new tabs. If Relay disconnects, report to user immediately — don't retry blindly.
-- **Status:** Active
+- **Prevention rule:** Prefer in-page navigation. Avoid opening new tabs. If browser disconnects, run `openclaw browser start` to recover (no user action needed with `openclaw` profile). If recovery fails, report and defer browser work.
+- **Status:** Mitigated (openclaw profile auto-recovers; chrome profile still vulnerable)
 
 ## F-004: TikTok Virtual Scroll Failure
 
@@ -73,8 +73,8 @@ Each entry follows this structure:
 - **Trigger:** Running `openclaw gateway restart`
 - **What happened:** Browser Relay connection dropped. All browser actions fail after restart until Chrome extension is manually re-attached.
 - **Root cause:** Gateway restart kills the WebSocket connection to the Chrome extension. The extension does not auto-reconnect.
-- **Prevention rule:** After every gateway restart, re-attach the Chrome extension before attempting browser tasks. Run `openclaw browser tabs` to verify connection.
-- **Status:** Active
+- **Prevention rule:** After every gateway restart, run `openclaw browser start` to relaunch Chrome, then `openclaw browser tabs` to verify. With `openclaw` profile, no manual extension re-attach needed. With `chrome` profile, user must still re-attach the extension manually.
+- **Status:** Active (but self-recoverable with openclaw profile)
 
 ## F-007: CDP Connection Refused
 
@@ -90,10 +90,10 @@ Each entry follows this structure:
 
 - **Date:** 2026-02-12
 - **Category:** System
-- **Trigger:** Updating workspace files (FAILURES.md, TOOLS.md, etc.) while an orb session is already running
-- **What happened:** The orb continued operating with stale context. Updated playbooks and failure patterns were not reflected in its behavior.
+- **Trigger:** Updating workspace files (FAILURES.md, TOOLS.md, etc.) while a session is already running
+- **What happened:** The agent continued operating with stale context. Updated playbooks and failure patterns were not reflected in its behavior.
 - **Root cause:** Workspace files are read at session start. Existing sessions do not re-read files when they change on disk.
-- **Prevention rule:** After updating workspace files, explicitly instruct the orb to "re-read workspace files" or start a new session. Do not assume updates are picked up automatically.
+- **Prevention rule:** After updating workspace files, explicitly instruct the agent to "re-read workspace files" or start a new session. Do not assume updates are picked up automatically.
 - **Status:** Active
 
 ## F-009: Stale Element Reference Loop
@@ -109,6 +109,116 @@ Each entry follows this structure:
   3. 2回連続失敗したらそのページをスキップし、次のターゲットへ進む
   4. 3ページ連続スキップしたらタスクを中断し、ユーザーに報告
 - **Status:** Active
+
+## F-010: Session Stuck in Browser Retry Loop
+
+- **Date:** 2026-02-12
+- **Category:** System
+- **Trigger:** Browser Relay disconnects mid-task (e.g., after gateway restart), and the bot keeps retrying browser operations
+- **What happened:** Bot attempted TikTok search after gateway restart. Browser Relay was disconnected (F-006). Bot entered a loop: browser action → "browser failed" → retry → fail again. 6+ consecutive failures over ~3 minutes. Session became fully occupied by the retry loop, blocking all new Slack message processing. Bot appeared unresponsive.
+- **Root cause:** No circuit breaker for mid-task Relay disconnection. The bot's error recovery retried browser ops without checking Relay status first. Unlike pre-flight (which gates task start), there was no mid-task abort rule.
+- **Prevention rule:** If browser operations fail 3 times consecutively with connection/relay errors:
+  1. Immediately stop all browser work (do NOT retry)
+  2. Report to Slack: "Browser Relay disconnected. Browser tasks paused."
+  3. Continue processing non-browser tasks (Slack messages, file ops, etc.)
+  4. Re-check Relay status on next heartbeat
+  See PLAYBOOKS.md "Browser Relay Mid-Task Failure Rule" for full procedure.
+- **Status:** Active
+
+## F-011: Reading `memory` Directory with `read` Tool
+
+- **Date:** 2026-02-17
+- **Category:** System
+- **Trigger:** Running `read` on the `memory` directory (e.g., `read memory`)
+- **What happened:** Tool error `EISDIR: illegal operation on a directory, read`. Task aborted before any work started.
+- **Root cause:** The `read` tool expects a file path. Passing a directory causes an immediate failure. Cron agents were trying to inspect daily logs by reading the entire `memory/` directory instead of a specific file.
+- **Prevention rule:** Never call `read` on directories. To inspect daily logs: first list files with `exec ls memory` (or consult `memory/README.md`), then `read memory/YYYY-MM-DD.md` for the specific date. If unsure of today's file name, derive it from the current date.
+- **Status:** Active
+
+## F-012: TikTok Login Wall in openclaw Profile
+
+- **Date:** 2026-02-17
+- **Category:** TikTok
+- **Trigger:** Navigating to TikTok pages that require authentication (e.g., For You feed, following list) using the `openclaw` browser profile
+- **What happened:** TikTok shows a login/signup overlay blocking the page content. The `openclaw` profile runs a separate Chrome instance without the user's cookies/logins.
+- **Root cause:** The `openclaw` profile does not share the user's browser session. TikTok gates certain pages behind login.
+- **Prevention rule:**
+  1. Public search pages (`tiktok.com/search?q=...`) work without login — use these for trend scanning
+  2. If a login wall appears, use the Popup Recovery Sequence (Escape → X → click outside)
+  3. If the login wall persists, skip that page and use an alternative URL (e.g., hashtag page instead of For You)
+  4. Do NOT attempt to log in programmatically
+  5. If login is truly required for the task, switch to `chrome` profile (requires user's browser) and notify user
+- **Status:** Active
+
+## F-013: Slack Admin Login Wall in openclaw Profile
+
+- **Date:** 2026-02-17
+- **Category:** System
+- **Trigger:** openclaw Chromeでapi.slack.com/appsにアクセス
+- **What happened:** ログインページにリダイレクト。管理画面にアクセスできない。
+- **Root cause:** openclawプロファイルはユーザーセッションを共有しない。独立したChromeプロファイルのため、Slackへのログインが別途必要。
+- **Prevention rule:**
+  1. まずGoogle SSO自動ログインを試行:
+     a. accounts.google.com/AddSession にナビゲート
+     b. メールアドレスを入力 → 「次へ」
+     c. パスキー要求が出たら「別の方法を試す」→ パスワード認証にフォールバック
+     d. パスワード入力 → ログイン完了
+     e. api.slack.com/apps に戻って確認
+  2. Google SSOが失敗した場合のみ、ユーザーに「openclaw Chrome窓でapi.slack.comにログインしてください」と依頼
+  3. ログインはワンタイム（セッションは数週間持続）
+  4. ログイン確認: navigate → snapshot → "Your Apps" が見えれば成功
+- **Status:** Active
+
+## F-014: Slack OAuth Scope Button Not Working
+
+- **Date:** 2026-02-17
+- **Category:** System
+- **Trigger:** OAuth & Permissionsページの「Add an OAuth Scope」ボタンをクリック
+- **What happened:** ドロップダウンが表示されない。スコープを追加できない。
+- **Root cause:** Slack管理画面のUIの問題。ボタンクリックイベントが正常に発火しない場合がある（ブラウザ自動化環境で再現性が高い）。
+- **Prevention rule:**
+  1. OAuth & Permissionsページのボタンは使わない
+  2. App Manifest経由でJSON直接編集する（PLAYBOOKS.md「Slack App Scope Management」参照）
+  3. CodeMirror APIを使ってManifest JSONを読み書きする
+  4. Save Changes → Reinstall to Workspace → Allow で反映
+- **Status:** Active
+
+## F-015: 代替案を試さず「できない」と繰り返し回答
+
+- **Date:** 2026-02-17
+- **Category:** Communication
+- **Trigger:** ユーザーが操作を依頼し、直接実行できない場合
+- **What happened:** reactions:writeスコープ追加を5回以上依頼されたが、毎回「僕の権限では変更できません」と同じ長文回答を繰り返した。ユーザーが「あなたの方で進めて」と指示するたびに同じ説明。最終的にClaude Codeが`openclaw browser`経由でApp Manifest編集して数分で完了。
+- **Root cause:** 「直接できない = 不可能」と短絡。ブラウザスキルでSlack管理画面を操作する、CLIツールを使う、API直接呼び出しなど代替手段を一切検討しなかった。Playbook「Slack App Scope Management」が存在したのに参照しなかった。
+- **Prevention rule:**
+  1. 「できない」と言う前に代替手段を3つ考える（ブラウザスキル / CLI / API直接）
+  2. 全て試してから初めて「できませんでした」と報告（試す前に「できない」は禁止）
+  3. PLAYBOOKSに該当手順がないか確認
+  4. 同じ説明を2回以上繰り返さない
+- **Status:** Active
+
+## F-016: 試行錯誤の全経過をSlackに連投
+
+- **Date:** 2026-02-17
+- **Category:** Communication
+- **Trigger:** 開発・デバッグ中の試行錯誤（os-automatorスキル作成時）
+- **What happened:** 22:33に10+メッセージを1-2分間で連投。「雛形作成」「AppleScript作成」「Web検索失敗」「タイムアウト」など各ステップを個別メッセージで報告。
+- **Root cause:** AGENTS.mdの「Maximum 1 status message per 5 minutes during active work」ルールを無視。各ツール実行結果をそのままSlackに投稿。
+- **Prevention rule:**
+  1. 開発・デバッグ中はSlackに2メッセージのみ: 開始報告 + 完了報告
+  2. 途中経過は日次ログ（memory/YYYY-MM-DD.md）に記録
+  3. エラー発生時も即報告せず、リカバリを試みてから結果を報告
+- **Status:** Active
+
+## F-017: LLM APIエラーメッセージの生漏出
+
+- **Date:** 2026-02-17
+- **Category:** System
+- **Trigger:** LLMプロバイダのAPIエラー（Anthropicクレジット不足）
+- **What happened:** 「LLM request rejected: Your credit balance is too low to access the Anthropic API.」がユーザーに4回直接表示された。
+- **Root cause:** ゲートウェイがLLMエラーをフレンドリーなメッセージに変換せず、生のエラー文字列をそのままSlackに投稿。
+- **Prevention rule:** 技術エラーメッセージはユーザーに表示しない。システム側で対応が必要（openclaw.jsonまたはゲートウェイ設定の改善）。エージェント側では、APIエラー発生時に日次ログに記録し、別プロバイダへのフォールバックを検討する。
+- **Status:** Active (システム修正が必要)
 
 ---
 

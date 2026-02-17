@@ -1,4 +1,4 @@
-# MEMORY.md — オーブの長期記憶 🔮
+# MEMORY.md — なんでも君の長期記憶
 
 ## はんたくさん (Takumi)
 - 会社: AnyMind Group
@@ -12,7 +12,7 @@
 ### TikTok美容トレンド監視 (2026-02-12〜)
 - 元ネタ: @masahirochaen のツイート（OpenClawでTikTok24時間監視の事例）
 - 目的: 美容ジャンルのTikTokトレンドを自動監視してSlackにレポート
-- cronジョブID: 2b3fd2fa-9359-4c51-ada5-ab5a588c8dbb（30分間隔、一旦停止済み）
+- cronジョブID: a6a86d0a-7505-4330-9a38-d6a7d1d4a31e（30分間隔、2026-02-17時点で`memory/`ディレクトリを直接読もうとしてEISDIRで連続失敗中。ログファイルを指定するよう修正が必要）
 - 検索: 美容、スキンケア、メイク、韓国美容、肌管理
 - Browser Relay必須（Chrome開いてる時のみ動作）
 
@@ -20,6 +20,9 @@
 - Slackからの画像受信が壊れる問題あり（HTMLが返ってくる）→ 要調査
 - Browser Relay経由でX, TikTok両方読み取り可能
 - Claude Code v2.1.39 インストール済み
+- `reactions:write` スコープ追加済み（2026-02-17）。リアクション操作が可能。
+- Anthropic APIキー切れ → Google Gemini (`google/gemini-2.5-pro`) に切替済み（2026-02-17）
+- 「できない」と4時間言い続けた操作を、Claude Codeは`openclaw browser`経由で数分で完了した（2026-02-17 reactions:write件）
 
 ## 自律成長システム (2026-02-12~)
 

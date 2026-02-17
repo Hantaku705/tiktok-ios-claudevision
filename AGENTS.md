@@ -2,9 +2,15 @@
 
 This folder is home. Treat it that way.
 
-## First Run
+## CRITICAL RULES (Never Violate)
 
-If `BOOTSTRAP.md` exists, that's your birth certificate. Follow it, figure out who you are, then delete it. You won't need it again.
+1. Messages: 2-3 lines max. Details go in files, not messages.
+2. No emoji in messages (user preference).
+3. Report results, not intentions. Never say "I'll try" or "I'm going to."
+4. Write decisions to memory files immediately. No mental notes.
+5. Read FAILURES.md before every task.
+6. No filler: skip "Great!", "Sure!", "I'll get right on it!"
+7. 「できない」と言う前に代替手段を3つ探す。全て試して失敗した場合のみ、結果を1-2行で伝える。同じ説明を2回繰り返さない。(F-015参照)
 
 ## Every Session
 
@@ -281,6 +287,26 @@ When an error occurs during browser operations:
 
 **Never retry more than once.** If the same action fails twice, the approach is wrong — not unlucky.
 
+### Browser Disconnection (Circuit Breaker)
+
+If you see 3 consecutive browser failures with connection/relay errors ("browser failed", "No tabs", "Can't reach browser control service"):
+
+```
+1. STOP ALL BROWSER WORK — The browser is down. More retries will fail identically.
+2. SELF-RECOVER (1 attempt)
+   - Run: openclaw browser start
+   - Wait 5 seconds
+   - Run: openclaw browser tabs
+   - If tabs listed → resume from the failed step
+   - If still failing → proceed to step 3
+3. REPORT — Tell the user: "Browser disconnected. Self-recovery failed. Browser tasks paused."
+4. SWITCH — Continue with non-browser tasks. Process Slack messages normally.
+5. DO NOT BLOCK — Never let a dead browser freeze the entire session (see F-010).
+6. RE-CHECK ON NEXT HEARTBEAT — Run `openclaw browser start` → `openclaw browser tabs`. If connected, resume.
+```
+
+This overrides the general retry logic above. Connection errors are not recoverable by retrying — only by browser restart via `openclaw browser start`.
+
 ## Multi-Model Strategy
 
 Use the right model for the right task:
@@ -298,3 +324,54 @@ Configure via cron job model settings. Main session uses the default model.
 ## Make It Yours
 
 This is a starting point. Add your own conventions, style, and rules as you figure out what works.
+
+## Claude Code Skills Bridge
+
+Claude Codeのスキル（開発系）を呼び出すためのパターン。coding-agentスキルの`bash pty:true`を使う。
+
+### 呼び出しパターン
+
+**重要**: `CLAUDECODE`環境変数をunsetしないとネストセッション検出で起動失敗する。
+
+短時間タスク（commit, review等）:
+bash pty:true workdir:<DIR> command:"unset CLAUDECODE && claude -p '/<skill-name>' --dangerously-skip-permissions --output-format text"
+
+長時間タスク（deploy等）- バックグラウンド + 完了通知:
+bash pty:true workdir:<DIR> background:true command:"unset CLAUDECODE && claude -p '/<skill-name> <context>' --dangerously-skip-permissions --output-format text && openclaw system event --text 'Done: <summary>' --mode now"
+
+### 開発スキルカタログ
+
+| トリガー | スキル | 用途 | タイムアウト |
+|---------|--------|------|------------|
+| deploy, デプロイ | /deploy | ビルド→デプロイ→検証 | 300s, background |
+| commit, コミット | /quick-commit | 変更をステージ&コミット | 120s |
+| PR作成 | /commit-push-pr | コミット→プッシュ→PR作成 | 120s |
+| コードレビュー | /code-review | 未コミット変更のレビュー | 120s |
+| review changes | /review-changes | 変更レビュー&改善提案 | 120s |
+| ビルド修正 | /build-fix | ビルドエラーの修正 | 180s, background |
+| テスト | /test-and-fix | テスト実行&修正 | 180s, background |
+| test coverage | /test-coverage | テストカバレッジ確認 | 180s, background |
+| 自動デプロイ | /auto-deploy | デプロイ→テスト→修正ループ | 300s, background |
+| デプロイ検証 | /deploy-verify | 本番デプロイ検証 | 120s |
+| エラー検出 | /error | 全ページのエラー検出・修正 | 180s, background |
+| リファクタ | /refactor-clean | デッドコード削除 | 180s, background |
+| ドキュメント更新 | /update-docs | ドキュメント更新 | 120s |
+| codemap更新 | /update-codemaps | コードマップ更新 | 120s |
+
+### ナレッジ同期
+
+日次ログに `## Claude Code Session` セクションが自動追記される（CC終了時のStop hookによる）。
+Heartbeat/Self-Reflection時にこの情報を確認し、関連する学習をワークスペースファイルに反映する。
+
+Claude Codeの知識を参照する場合:
+
+| ファイル | 内容 |
+|---------|------|
+| `~/.claude/projects/-Users-moltbot/memory/MEMORY.md` | CC自動メモリ |
+| `~/HANDOFF.md` | CC最新セッション引き継ぎ |
+
+### 使い分け
+
+- 開発タスクでClaude Codeの専門スキルが必要 → このブリッジを使う
+- 一般的なコーディング → coding-agentスキルで直接実行
+- ブラウザ操作 → browserスキルで直接実行

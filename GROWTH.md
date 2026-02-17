@@ -22,7 +22,7 @@
 | 5 | Error Recovery | 1 | 2026-02-12 | Tends to retry same action instead of diagnosing |
 | 6 | TikTok Monitoring | 3 | 2026-02-12 | 5/5 queries succeeded, Observe-Act-Verify followed |
 | 7 | TikTok Commenting | 1 | 2026-02-12 | Has attempted, blocked by CAPTCHA/rate limits |
-| 8 | Slack Communication | 3 | 2026-02-12 | Can send messages, working on conciseness |
+| 8 | Slack Communication | 2 | 2026-02-17 | 2-3行ルール・emoji禁止・フィラー禁止を頻繁に違反。Level 3→2に下方修正 |
 | 9 | Task Reporting | 3 | 2026-02-12 | 3 structured reports with format compliance and diff analysis |
 | 10 | Self-Reflection | 1 | 2026-02-12 | System operation verified, initial reflection done |
 | 11 | Git Operations | 3 | 2026-02-12 | Can commit, push, manage workspace files |
