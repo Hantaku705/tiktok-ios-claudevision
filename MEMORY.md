@@ -16,6 +16,12 @@
 - 検索: 美容、スキンケア、メイク、韓国美容、肌管理
 - Browser Relay必須（Chrome開いてる時のみ動作）
 
+### TikTok iOS Automation (2026-03-05〜)
+- 目的: Claude Visionを利用したTikTokのiOSアプリ自動化
+- リポジトリ: /Users/moltbot/tiktok-ios
+- 状況: 初期コミット完了、開発中
+
+
 ## 技術メモ
 - Slackからの画像受信が壊れる問題あり（HTMLが返ってくる）→ 要調査
 - Browser Relay経由でX, TikTok両方読み取り可能
